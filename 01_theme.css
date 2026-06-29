@@ -1,0 +1,61 @@
+/* ============================================================
+   01_theme.css  ·  CSS 變數 / 主題色 / 明暗模式
+   ============================================================
+   修改預設主色 → 改 --h 數值（0~360）
+   ============================================================ */
+
+:root {
+  --h: 199;
+
+  /* 主色系 - 使用 CSS calc 確保主題切換即時反應 */
+  --brand:        hsl(var(--h), 78%, 48%);
+  --brand-dark:   hsl(var(--h), 80%, 36%);
+  --brand-light:  hsl(var(--h), 65%, 62%);
+  --brand-glow:   hsla(var(--h), 78%, 48%, .30);
+  --brand-subtle: hsla(var(--h), 78%, 48%, .13);
+  --brand-text:   hsl(var(--h), 78%, 48%);
+
+  /* 漲跌色 */
+  --profit:        #22c55e;
+  --profit-bg:     rgba(34, 197, 94,  .12);
+  --profit-border: rgba(34, 197, 94,  .28);
+  --loss:          #f43f5e;
+  --loss-bg:       rgba(244, 63,  94,  .12);
+  --loss-border:   rgba(244, 63,  94,  .28);
+
+  /* 深色模式（預設）*/
+  --bg:       #06101e;
+  --surface:  rgba(12, 24, 46, .92);
+  --surface2: rgba(16, 32, 60, .70);
+  --surface3: rgba(22, 44, 80, .45);
+  --border:   rgba(90, 150, 255, .13);
+  --border2:  rgba(90, 150, 255, .24);
+  --t1: #dde8ff;
+  --t2: #7a90b8;
+  --t3: #415070;
+
+  /* 圓角 */
+  --r:  14px;
+  --rs:  9px;
+
+  /* 光線分隔線 */
+  --glow-line: linear-gradient(90deg,
+    transparent 0%,
+    hsla(var(--h), 80%, 65%, .55) 50%,
+    transparent 100%);
+}
+
+/* 亮色模式 */
+[data-light] {
+  --bg:       #eef2fb;
+  --surface:  rgba(255, 255, 255, .95);
+  --surface2: rgba(238, 245, 255, .88);
+  --surface3: rgba(225, 235, 255, .65);
+  --border:   rgba(80,  130, 255, .16);
+  --border2:  rgba(80,  130, 255, .28);
+  --t1: #08163a;
+  --t2: #3d5080;
+  --t3: #7a90b8;
+  --brand-subtle: hsla(var(--h), 78%, 48%, .09);
+  --brand-glow:   hsla(var(--h), 78%, 48%, .18);
+}

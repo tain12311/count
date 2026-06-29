@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <!--
+    ╔══════════════════════════════════════════════════════╗
+    ║  FinFlow · 智慧財務管理                              ║
+    ╠══════════════════════════════════════════════════════╣
+    ║  📁 專案結構                                         ║
+    ║                                                      ║
+    ║  index.html          ← 你在這裡（HTML 結構）         ║
+    ║  css/                                                ║
+    ║    01_theme.css      主題色變數 / 明暗模式           ║
+    ║    02_layout.css     版面配置 / 響應式 / 側邊欄      ║
+    ║    03_components.css 所有 UI 元件樣式                ║
+    ║  data/                                               ║
+    ║    defaultData.js    預設示範資料 / 股票名稱對照     ║
+    ║  js/                                                 ║
+    ║    01_storage.js     localStorage 儲存/讀取          ║
+    ║    02_theme.js       主題切換 / 明暗 / 漲跌色彩      ║
+    ║    03_state.js       全域狀態 / 頁面切換 / Toast     ║
+    ║    04_bookkeeping.js 記帳 新增/編輯/刪除/管理模式   ║
+    ║    05_investment.js  投資組合 新增/刪除/渲染         ║
+    ║    06_charts.js      所有 Chart.js 圖表              ║
+    ║    07_init.js        啟動流程（最後執行）            ║
+    ╚══════════════════════════════════════════════════════╝
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FinFlow · 智慧財務管理</title>
+
+  <!-- 圖示字型 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+  <!-- FinFlow 樣式（順序不可調換）-->
+  <link rel="stylesheet" href="css/01_theme.css">
+  <link rel="stylesheet" href="css/02_layout.css">
+  <link rel="stylesheet" href="css/03_components.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><i class="ti ti-chart-arrows-vertical"></i></div>
+      <div><div class="logo-name">FinFlow</div><div class="logo-sub">智慧財務</div></div>
+    </div>
+    <button class="nav-item active" data-page="home" onclick="switchTab('home')"><i class="ti ti-home"></i>總覽儀表板</button>
+    <button class="nav-item" data-page="book" onclick="switchTab('book')"><i class="ti ti-pencil"></i>記帳本</button>
+    <button class="nav-item" data-page="invest" onclick="switchTab('invest')"><i class="ti ti-chart-candle"></i>投資組合</button>
+    <button class="nav-item" data-page="analysis" onclick="switchTab('analysis')"><i class="ti ti-chart-pie"></i>財務分析</button>
+    <button class="nav-item" data-page="me" onclick="switchTab('me')"><i class="ti ti-settings"></i>設定</button>
+    <div class="sidebar-footer">
+      <div class="theme-label">主題色彩</div>
+      <div class="theme-swatches" id="sw-sidebar"></div>
+      <button class="light-toggle" onclick="toggleLight()"><i class="ti ti-sun"></i><span id="lt-label">切換亮色模式</span></button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+    <div class="top-bar">
+      <div class="top-bar-title" id="top-title">📊 總覽儀表板</div>
+      <div class="top-bar-right">
+        <div class="top-bar-btn" title="通知"><i class="ti ti-bell"></i></div>
+        <div class="top-bar-btn" title="搜尋" onclick="showToast('搜尋功能開發中')"><i class="ti ti-search"></i></div>
+        <div class="top-bar-btn" title="快速記帳" onclick="showQuickBook()"><i class="ti ti-receipt"></i></div>
+        <div class="top-bar-btn" title="新增記帳" onclick="showAddRecord()"><i class="ti ti-plus"></i></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== HOME PAGE ===== -->
+      <div class="page active" id="page-home">
+        <!-- 淨資產 Hero Header -->
+        <div class="hero-header">
+          <div class="hero-left">
+            <div class="hero-label">淨資產總覽</div>
+            <div class="hero-value" id="banner-net-worth">NT$2,835,400</div>
+            <div class="hero-change" id="banner-net-change">行情更新中...</div>
+          </div>
+          <div class="hero-right">
+            <div class="hero-ticker-badge">
+              <i class="ti ti-refresh" id="ticker-icon"></i>
+              <span id="ticker-status">LIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(34,197,94,.12)"><i class="ti ti-trending-up" style="color:#22c55e;font-size:22px"></i></div>
+            <div class="stat-card-label">本月收入</div>
+            <div class="stat-card-value" id="dash-income">NT$42,000</div>
+            <div class="stat-card-sub profit" id="dash-income-sub">+0.0% vs 上月</div>
+            <i class="ti ti-trending-up stat-card-bg" aria-hidden="true"></i>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(244,63,94,.12)"><i class="ti ti-trending-down" style="color:#f43f5e;font-size:22px"></i></div>
+            <div class="stat-card-label">本月支出</div>
+            <div class="stat-card-value" id="dash-expense">NT$32,580</div>
+            <div class="stat-card-sub loss" id="dash-expense-sub">+6.8% vs 上月</div>
+            <i class="ti ti-trending-down stat-card-bg" aria-hidden="true"></i>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:var(--brand-subtle)"><i class="ti ti-chart-bar" style="color:var(--brand);font-size:22px"></i></div>
+            <div class="stat-card-label">投資損益</div>
+            <div class="stat-card-value" id="dash-invest-pnl">+13,845</div>
+            <div class="stat-card-sub profit" id="dash-invest-sub">計算中...</div>
+            <i class="ti ti-chart-bar stat-card-bg" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Assets -->
+        <div class="sec-head">
+          <div class="sec-title"><i class="ti ti-wallet"></i>資產分布</div>
+          <span class="sec-link" onclick="switchTab('analysis')">查看分析 →</span>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+          <div class="asset-list" id="home-asset-list">
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(24,183,201,.12)">
+                <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="rgba(24,183,201,.08)"/><circle cx="20" cy="20" r="12" fill="none" stroke="rgba(24,183,201,.4)" stroke-width="1"/></svg>
+                <i class="ti ti-chart-candle" style="color:#18B7C9"></i>
+              </div>
+              <div style="flex:1"><div class="a-name">台股</div><div class="a-sub">0050・00878・2330</div><div class="a-bar-wrap"><div class="a-bar" style="width:65%"></div></div></div>
+              <div style="text-align:right"><div class="a-val">NT$1,850,000</div><div class="a-chg profit">+13,045（+0.71%）</div></div>
+            </div>
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(99,102,241,.12)">
+                <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="rgba(99,102,241,.08)"/></svg>
+                <i class="ti ti-building-skyscraper" style="color:#6366f1"></i>
+              </div>
+              <div style="flex:1"><div class="a-name">美股</div><div class="a-sub">NVDA・AAPL</div><div class="a-bar-wrap"><div class="a-bar" style="width:32%;background:#6366f1"></div></div></div>
+              <div style="text-align:right"><div class="a-val">NT$215,000</div><div class="a-chg profit">+5,350（+2.55%）</div></div>
+            </div>
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(168,85,247,.12)">
+                <svg viewBox="0 0 40 40"><polygon points="20,4 36,30 4,30" fill="rgba(168,85,247,.1)" stroke="rgba(168,85,247,.3)" stroke-width="1"/></svg>
+                <i class="ti ti-chart-bar" style="color:#a855f7"></i>
+              </div>
+              <div style="flex:1"><div class="a-name">ETF</div><div class="a-sub">00940・VOO</div><div class="a-bar-wrap"><div class="a-bar" style="width:48%;background:#a855f7"></div></div></div>
+              <div style="text-align:right"><div class="a-val">NT$500,000</div><div class="a-chg profit">+6,600（+1.34%）</div></div>
+            </div>
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(236,72,153,.12)">
+                <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="rgba(236,72,153,.08)" stroke="rgba(236,72,153,.3)" stroke-width="1"/></svg>
+                <i class="ti ti-report-money" style="color:#ec4899"></i>
+              </div>
+              <div style="flex:1"><div class="a-name">基金</div><div class="a-sub">富蘭克林・富達</div><div class="a-bar-wrap"><div class="a-bar" style="width:22%;background:#ec4899"></div></div></div>
+              <div style="text-align:right"><div class="a-val">NT$120,000</div><div class="a-chg profit">+9,375（+8.49%）</div></div>
+            </div>
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(245,158,11,.12)">
+                <svg viewBox="0 0 40 40"><path d="M20 6 L34 20 L20 34 L6 20Z" fill="rgba(245,158,11,.1)" stroke="rgba(245,158,11,.3)" stroke-width="1"/></svg>
+                <i class="ti ti-currency-bitcoin" style="color:#f59e0b"></i>
+              </div>
+              <div style="flex:1"><div class="a-name">加密貨幣</div><div class="a-sub">BTC</div><div class="a-bar-wrap"><div class="a-bar" style="width:5%;background:#f59e0b"></div></div></div>
+              <div style="text-align:right"><div class="a-val">NT$400</div><div class="a-chg profit">+36（+9.49%）</div></div>
+            </div>
+            <div class="asset-item">
+              <div class="a-icon" style="background:rgba(34,197,94,.12)">
+                <svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="4" fill="rgba(34,197,94,.1)" stroke="rgba(34,197,94,.3)" stroke-width="1"/></svg>
+                <i class="ti ti-pig-money" style="color:#22c55e"></i>
+              </div>
+              <div style="flex:1"><div class="a-name" id="cash-summary-name">現金與存款</div><div class="a-sub" id="cash-summary-sub">可編輯 / 可刪除</div><div class="a-bar-wrap"><div class="a-bar" id="cash-summary-bar" style="width:18%;background:#22c55e"></div></div></div>
+              <div style="text-align:right"><div class="a-val" id="cash-summary-value">NT$150,000</div><div class="a-chg" id="cash-summary-pct" style="color:var(--t2)">5.29% 占比</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-title"><i class="ti ti-building-bank"></i>現金與存款</div>
+          <span class="sec-link" onclick="showCashAssetEditor()">+ 新增 / 管理</span>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+          <div id="cash-assets-list"></div>
+        </div>
+
+        <!-- Budget -->
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:13px;font-weight:700;color:var(--t1)">🎯 本月預算執行</span>
+            <span style="font-size:12px;color:var(--t2)" id="dash-budget-txt">NT$32,580 / 50,000</span>
+          </div>
+          <div class="budget-track"><div class="budget-fill" id="dash-budget-fill" style="width:65.2%"></div></div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-size:11px;color:var(--t2)" id="dash-budget-pct">已使用 65.2%</span>
+            <span style="font-size:11px;color:var(--profit);font-weight:600" id="dash-budget-rem">剩餘 NT$17,420</span>
+          </div>
+        </div>
+
+        <!-- Recent tx -->
+        <div class="sec-head">
+          <div class="sec-title"><i class="ti ti-clock"></i>近期交易</div>
+          <span class="sec-link" onclick="switchTab('book')">全部 →</span>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+          <div id="home-tx-list"></div>
+        </div>
+
+        <!-- Net worth mini chart -->
+        <div class="chart-card">
+          <div class="chart-head"><div class="chart-title"><i class="ti ti-trending-up"></i>淨資產走勢（12個月）</div><div class="chart-subtitle" id="home-chart-subtitle">NT$2,835,400</div></div>
+          <div style="height:180px"><canvas id="nwChart"></canvas></div>
+        </div>
+      </div><!-- /page-home -->
+
+      <!-- ===== BOOK PAGE ===== -->
+      <div class="page" id="page-book">
+
+
+        <div class="month-nav">
+          <button class="month-btn" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+          <span class="month-label" id="month-label">2026年 6月</span>
+          <button class="month-btn" onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="stat-card" style="background:var(--profit-bg);border-color:var(--profit-border)">
+            <div class="stat-card-icon" style="background:rgba(34,197,94,.2)"><i class="ti ti-arrow-down" style="color:var(--profit)"></i></div>
+            <div class="stat-card-label" style="color:var(--profit)">本月收入</div>
+            <div class="stat-card-value" id="book-income">NT$42,000</div>
+          </div>
+          <div class="stat-card" style="background:var(--loss-bg);border-color:var(--loss-border)">
+            <div class="stat-card-icon" style="background:rgba(244,63,94,.2)"><i class="ti ti-arrow-up" style="color:var(--loss)"></i></div>
+            <div class="stat-card-label" style="color:var(--loss)">本月支出</div>
+            <div class="stat-card-value" id="book-expense">NT$32,580</div>
+          </div>
+        </div>
+        <div class="sec-head">
+          <div class="sec-title"><i class="ti ti-list"></i>明細紀錄</div>
+          <span class="sec-link" onclick="showAddRecord()">+ 新增</span>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div id="tx-list"></div>
+        </div>
+      </div><!-- /page-book -->
+
+      <!-- ===== INVEST PAGE ===== -->
+      <div class="page" id="page-invest">
+
+        <div class="seg" id="seg-invest">
+          <button class="seg-btn active" data-inv="tw">台股</button>
+          <button class="seg-btn" data-inv="us">美股</button>
+          <button class="seg-btn" data-inv="etf">ETF</button>
+          <button class="seg-btn" data-inv="fund">基金</button>
+          <button class="seg-btn" data-inv="crypto">加密</button>
+          <button class="seg-btn" data-inv="cash">現金</button>
+        </div>
+
+        <!-- Taiwan stocks -->
+        <div id="inv-tw">
+          <div class="stock-card" data-sym="0050" data-cost="180.23" data-qty="500" data-currency="TWD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon">
+                  <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(24,183,201,.1)"/><line x1="8" y1="36" x2="36" y2="36" stroke="rgba(24,183,201,.3)" stroke-width="1"/><polyline points="8,28 16,20 22,24 30,14 36,10" fill="none" stroke="rgba(24,183,201,.5)" stroke-width="1.5"/></svg>
+                  <span>50</span>
+                </div>
+                <div><div class="s-code">0050</div><div class="s-name">元大台灣50</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">193.60</div><div class="s-price-chg profit">+1.30（+0.68%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有股數</span><span class="ss-v">500</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">180.23</span></div>
+              <div class="ss-item"><span class="ss-l">市值</span><span class="ss-v">NT$96,800</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+NT$6,685（+7.42%）</span></div>
+          </div>
+          <div class="stock-card" data-sym="00878" data-cost="21.30" data-qty="2000" data-currency="TWD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon">
+                  <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(34,197,94,.1)"/><circle cx="22" cy="22" r="10" fill="none" stroke="rgba(34,197,94,.4)" stroke-width="1"/><text x="13" y="26" font-size="10" fill="rgba(34,197,94,.7)" font-family="sans-serif" font-weight="700">878</text></svg>
+                  <span style="display:none">878</span>
+                </div>
+                <div><div class="s-code">00878</div><div class="s-name">國泰永續高股息</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">24.88</div><div class="s-price-chg profit">+0.23（+0.93%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有股數</span><span class="ss-v">2,000</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">21.30</span></div>
+              <div class="ss-item"><span class="ss-l">市值</span><span class="ss-v">NT$49,760</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+NT$7,160（+16.20%）</span></div>
+          </div>
+          <div class="stock-card" data-sym="2330" data-cost="950.00" data-qty="100" data-currency="TWD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon">
+                  <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(99,102,241,.1)"/><path d="M8 30 L18 18 L26 24 L36 10" fill="none" stroke="rgba(99,102,241,.5)" stroke-width="1.5"/></svg>
+                  <span>台</span>
+                </div>
+                <div><div class="s-code">2330</div><div class="s-name">台積電</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">1,052</div><div class="s-price-chg loss">-8（-0.75%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有股數</span><span class="ss-v">100</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">950.00</span></div>
+              <div class="ss-item"><span class="ss-l">市值</span><span class="ss-v">NT$105,200</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+NT$10,200（+10.74%）</span></div>
+          </div>
+          <div id="user-stocks-tw"></div>
+          <button class="btn-primary" onclick="showAddStock()"><i class="ti ti-plus"></i> 新增持股</button>
+        </div>
+
+        <div id="inv-us" style="display:none">
+          <div class="stock-card" data-sym="NVDA" data-cost="102.50" data-qty="10" data-currency="USD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon">
+                  <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(168,85,247,.1)"/><text x="6" y="28" font-size="11" fill="rgba(168,85,247,.7)" font-family="sans-serif" font-weight="700">NV</text></svg>
+                  <span style="display:none"></span>
+                </div>
+                <div><div class="s-code">NVDA</div><div class="s-name">NVIDIA Corporation</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">$148.20</div><div class="s-price-chg profit">+3.40（+2.35%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有股數</span><span class="ss-v">10</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">$102.50</span></div>
+              <div class="ss-item"><span class="ss-l">市值(USD)</span><span class="ss-v">$1,482</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+$457（+44.59%）</span></div>
+          </div>
+          <div id="user-stocks-us"></div>
+          <button class="btn-primary" onclick="showAddStock()"><i class="ti ti-plus"></i> 新增持股</button>
+        </div>
+
+        <div id="inv-etf" style="display:none">
+          <div class="stock-card" data-sym="00940" data-cost="15.00" data-qty="5000" data-currency="TWD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(245,158,11,.1)"/><rect x="8" y="20" width="6" height="16" rx="2" fill="rgba(245,158,11,.5)"/><rect x="19" y="14" width="6" height="22" rx="2" fill="rgba(245,158,11,.6)"/><rect x="30" y="10" width="6" height="26" rx="2" fill="rgba(245,158,11,.7)"/></svg><span style="display:none">ETF</span></div>
+                <div><div class="s-code">00940</div><div class="s-name">元大台灣價值高息</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">16.32</div><div class="s-price-chg profit">+0.12（+0.74%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有股數</span><span class="ss-v">5,000</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">15.00</span></div>
+              <div class="ss-item"><span class="ss-l">市值</span><span class="ss-v">NT$81,600</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+NT$6,600（+8.80%）</span></div>
+          </div>
+          <div id="user-stocks-etf"></div>
+          <button class="btn-primary" onclick="showAddStock()"><i class="ti ti-plus"></i> 新增持股</button>
+        </div>
+
+        <div id="inv-fund" style="display:none">
+          <div class="stock-card" data-sym="FTGF" data-cost="88.50" data-qty="1250" data-currency="TWD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(236,72,153,.1)"/><circle cx="22" cy="22" r="12" fill="none" stroke="rgba(236,72,153,.4)" stroke-width="1.5"/><circle cx="22" cy="22" r="6" fill="rgba(236,72,153,.2)"/></svg><span style="display:none">F</span></div>
+                <div><div class="s-code" style="font-size:13px">富蘭克林坦伯頓</div><div class="s-name">全球股票型基金</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">96.18</div><div class="s-price-chg profit">+0.68（+0.71%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有單位</span><span class="ss-v">1,250</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">88.50</span></div>
+              <div class="ss-item"><span class="ss-l">現值</span><span class="ss-v">NT$120,225</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+NT$9,600（+8.69%）</span></div>
+          </div>
+          <div id="user-stocks-fund"></div>
+          <button class="btn-primary" onclick="showAddStock()"><i class="ti ti-plus"></i> 新增持股</button>
+        </div>
+
+        <div id="inv-crypto" style="display:none">
+          <div class="stock-card" data-sym="BTC" data-cost="95000" data-qty="0.0038" data-currency="USD">
+            <div class="stock-card-glow"></div>
+            <div class="stock-header">
+              <div class="stock-badge">
+                <div class="stock-icon"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="rgba(245,158,11,.12)"/><text x="10" y="29" font-size="18" font-family="sans-serif" font-weight="900" fill="rgba(245,158,11,.7)">₿</text></svg><span style="display:none">BTC</span></div>
+                <div><div class="s-code">BTC</div><div class="s-name">Bitcoin</div></div>
+              </div>
+              <div class="s-price"><div class="s-price-val">$104,220</div><div class="s-price-chg loss">-880（-0.84%）</div></div>
+            </div>
+            <div class="stock-stats">
+              <div class="ss-item"><span class="ss-l">持有量</span><span class="ss-v">0.0038</span></div>
+              <div class="ss-item"><span class="ss-l">平均成本</span><span class="ss-v">$95,000</span></div>
+              <div class="ss-item"><span class="ss-l">市值(USD)</span><span class="ss-v">$396</span></div>
+            </div>
+            <div class="pnl-bar"><span style="font-size:12px;color:var(--t2)">未實現損益</span><span class="pnl-tag up">+$36（+9.49%）</span></div>
+          </div>
+          <div id="user-stocks-crypto"></div>
+          <button class="btn-primary" onclick="showAddStock()"><i class="ti ti-plus"></i> 新增持股</button>
+        </div>
+
+        <div id="inv-cash" style="display:none">
+          <div id="cash-assets-list-invest"></div>
+          <button class="btn-primary" onclick="showCashAssetEditor()"><i class="ti ti-plus"></i> 新增現金/存款</button>
+        </div>
+      </div><!-- /page-invest -->
+
+      <!-- ===== ANALYSIS PAGE ===== -->
+      <div class="page" id="page-analysis">
+        
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="chart-card" style="margin-bottom:0">
+            <div class="chart-head"><div class="chart-title"><i class="ti ti-chart-donut"></i>資產分布</div></div>
+            <div style="height:170px"><canvas id="pieChart"></canvas></div>
+            <div class="legend" id="pie-legend"></div>
+          </div>
+          <div class="chart-card" style="margin-bottom:0">
+            <div class="chart-head"><div class="chart-title"><i class="ti ti-chart-donut-3"></i>支出分類</div></div>
+            <div style="height:170px"><canvas id="catChart"></canvas></div>
+            <div class="legend" id="cat-legend">
+              <span class="leg"><span class="leg-dot" style="background:#f97316"></span>餐飲 35%</span>
+              <span class="leg"><span class="leg-dot" style="background:#8b5cf6"></span>住宅 28%</span>
+              <span class="leg"><span class="leg-dot" style="background:#0ea5e9"></span>交通 12%</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head"><div class="chart-title"><i class="ti ti-chart-bar"></i>近6月收支趨勢</div></div>
+          <div style="height:200px"><canvas id="barChart"></canvas></div>
+          <div class="legend">
+            <span class="leg"><span class="leg-dot" style="background:#22c55e"></span>收入</span>
+            <span class="leg"><span class="leg-dot" style="background:#f43f5e"></span>支出</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head"><div class="chart-title"><i class="ti ti-chart-line"></i>投資績效</div><div class="chart-subtitle profit">+NT$39,385 總獲利</div></div>
+          <div style="height:200px"><canvas id="perfChart"></canvas></div>
+          <div class="legend">
+            <span class="leg"><span class="leg-dot" style="background:rgba(148,163,184,.5)"></span>成本</span>
+            <span class="leg"><span class="leg-dot" style="background:hsl(199,75%,45%)"></span>市值</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head"><div class="chart-title"><i class="ti ti-trending-up"></i>淨資產走勢</div></div>
+          <div style="height:180px"><canvas id="trendChart"></canvas></div>
+        </div>
+      </div><!-- /page-analysis -->
+
+      <!-- ===== ME PAGE ===== -->
+      <div class="page" id="page-me">
+
+
+        <div class="profile-card">
+          <div class="avatar">王</div>
+          <div>
+            <div class="profile-name">王小明</div>
+            <div class="profile-email">xiaoming@gmail.com</div>
+            <div class="profile-badge">Pro 方案</div>
+          </div>
+        </div>
+
+        <!-- Theme customizer -->
+        <div class="sec-head"><div class="sec-title"><i class="ti ti-palette"></i>主題自訂</div></div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:10px">主題色彩</div>
+          <div class="theme-swatches" id="sw-main"></div>
+          <div style="height:1px;background:var(--border);margin:12px 0"></div>
+          <div class="form-label" style="margin-bottom:10px">明暗模式</div>
+          <button class="light-toggle" onclick="toggleLight()"><i class="ti ti-sun"></i><span id="lt-label2">切換亮色模式</span></button>
+          <div style="height:1px;background:var(--border);margin:12px 0"></div>
+          <div class="form-label" style="margin-bottom:10px">漲跌色彩模式</div>
+          <div style="display:flex;gap:8px">
+            <button id="color-tw" class="type-tab t-exp" onclick="setColorMode('tw')" style="flex:1;font-size:12px">台灣式（漲紅跌綠）</button>
+            <button id="color-us" class="type-tab" onclick="setColorMode('us')" style="flex:1;font-size:12px;border-color:var(--border)">美式（漲綠跌紅）</button>
+          </div>
+        </div>
+
+        <div class="sec-head"><div class="sec-title"><i class="ti ti-settings"></i>帳戶管理</div></div>
+        <div class="menu-group" style="margin-bottom:14px">
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:var(--brand-subtle)"><i class="ti ti-credit-card" style="color:var(--brand)"></i></div><div><div class="menu-text">帳戶管理</div><div class="menu-sub">銀行・證券・加密錢包</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:rgba(34,197,94,.12)"><i class="ti ti-refresh" style="color:#22c55e"></i></div><div><div class="menu-text">同步設定</div><div class="menu-sub">15分鐘自動更新行情</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:rgba(245,158,11,.12)"><i class="ti ti-bell" style="color:#f59e0b"></i></div><div><div class="menu-text">通知管理</div><div class="menu-sub">價格提醒・異常波動</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+        </div>
+
+        <div class="sec-head"><div class="sec-title"><i class="ti ti-database"></i>資料管理</div></div>
+        <div class="menu-group" style="margin-bottom:14px">
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:rgba(168,85,247,.12)"><i class="ti ti-download" style="color:#a855f7"></i></div><div><div class="menu-text">匯出資料</div><div class="menu-sub">CSV・Excel 格式</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:rgba(236,72,153,.12)"><i class="ti ti-api" style="color:#ec4899"></i></div><div><div class="menu-text">API 金鑰設定</div><div class="menu-sub">股票行情資料來源</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+          <div class="menu-item" onclick="showToast('功能開發中')">
+            <div class="menu-l"><div class="menu-ico" style="background:rgba(100,116,139,.12)"><i class="ti ti-lock" style="color:#64748b"></i></div><div><div class="menu-text">安全性設定</div><div class="menu-sub">Face ID・密碼保護</div></div></div>
+            <div class="menu-r"><i class="ti ti-chevron-right"></i></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">🚀 後續開發功能</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-upload" style="color:var(--brand)"></i>多券商 CSV 批量匯入</div>
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-repeat" style="color:var(--brand)"></i>定期定額自動建單</div>
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-cash" style="color:var(--brand)"></i>股利、配息自動入帳</div>
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-currency-exchange" style="color:var(--brand)"></i>多幣別即時匯率換算</div>
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-file-invoice" style="color:var(--brand)"></i>年度稅務與績效報表</div>
+            <div style="font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px"><i class="ti ti-cloud" style="color:var(--brand)"></i>雲端同步與跨裝置</div>
+          </div>
+        </div>
+      </div><!-- /p
+      </div><!-- /page-me -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+
+  <!-- Mobile Tab Bar -->
+  <div class="mobile-tab-bar">
+    <button class="m-tab active" data-page="home" onclick="switchTab('home')"><i class="ti ti-home"></i><span>首頁</span></button>
+    <button class="m-tab" data-page="book" onclick="switchTab('book')"><i class="ti ti-pencil"></i><span>記帳</span></button>
+    <button class="m-tab" data-page="invest" onclick="switchTab('invest')"><i class="ti ti-chart-candle"></i><span>投資</span></button>
+    <button class="m-tab" data-page="analysis" onclick="switchTab('analysis')"><i class="ti ti-chart-pie"></i><span>分析</span></button>
+    <button class="m-tab" data-page="me" onclick="switchTab('me')"><i class="ti ti-settings"></i><span>設定</span></button>
+  </div>
+
+  <button class="fab fab-quickbook" onclick="showQuickBook()" aria-label="快速記帳" title="快速記帳"><i class="ti ti-receipt"></i></button>
+
+  <!-- ADD RECORD OVERLAY -->
+  <div class="overlay" id="overlay-record" onclick="closeIfBg(event,'overlay-record')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="sheet-title" style="margin:0" id="rec-sheet-title">新增紀錄</div>
+        <button onclick="closeOverlay('overlay-record')" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--t2)"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="type-tabs">
+        <button class="type-tab t-exp" id="rt-exp" onclick="setRecordType('expense')">支出</button>
+        <button class="type-tab" id="rt-inc" onclick="setRecordType('income')" style="border-color:var(--border)">收入</button>
+        <button class="type-tab" id="rt-trf" onclick="setRecordType('transfer')" style="border-color:var(--border)">轉帳</button>
+      </div>
+      <div class="amount-big" id="amount-display">NT$ 0</div>
+      <div class="form-label">分類</div>
+      <div class="cat-grid" id="cat-grid">
+        <div class="cat-item on" data-cat="餐飲" onclick="selectCat(this)"><i class="ti ti-tools-kitchen-2"></i><span>餐飲</span></div>
+        <div class="cat-item" data-cat="交通" onclick="selectCat(this)"><i class="ti ti-bus"></i><span>交通</span></div>
+        <div class="cat-item" data-cat="購物" onclick="selectCat(this)"><i class="ti ti-shopping-bag"></i><span>購物</span></div>
+        <div class="cat-item" data-cat="住宅" onclick="selectCat(this)"><i class="ti ti-home"></i><span>住宅</span></div>
+        <div class="cat-item" data-cat="醫療" onclick="selectCat(this)"><i class="ti ti-stethoscope"></i><span>醫療</span></div>
+        <div class="cat-item" data-cat="娛樂" onclick="selectCat(this)"><i class="ti ti-device-gamepad"></i><span>娛樂</span></div>
+        <div class="cat-item" data-cat="教育" onclick="selectCat(this)"><i class="ti ti-book"></i><span>教育</span></div>
+        <div class="cat-item" data-cat="其他" onclick="selectCat(this)"><i class="ti ti-dots"></i><span>其他</span></div>
+      </div>
+      <div class="form-label">付款方式</div>
+      <select class="form-input" id="rec-payway"><option>信用卡</option><option>現金</option><option>悠遊卡</option><option>銀行轉帳</option><option>Line Pay</option></select>
+      <div class="form-label">備註（選填）</div>
+      <input class="form-input" id="rec-note" type="text" placeholder="例：午餐、咖啡、房租">
+      <div class="numpad">
+        <button class="num-btn" onclick="inputNum('7')">7</button><button class="num-btn" onclick="inputNum('8')">8</button><button class="num-btn" onclick="inputNum('9')">9</button>
+        <button class="num-btn" onclick="inputNum('4')">4</button><button class="num-btn" onclick="inputNum('5')">5</button><button class="num-btn" onclick="inputNum('6')">6</button>
+        <button class="num-btn" onclick="inputNum('1')">1</button><button class="num-btn" onclick="inputNum('2')">2</button><button class="num-btn" onclick="inputNum('3')">3</button>
+        <button class="num-btn" onclick="inputNum('.')">.</button><button class="num-btn" onclick="inputNum('0')">0</button><button class="num-btn" onclick="inputNum('del')" style="font-size:16px">⌫</button>
+      </div>
+      <button class="btn-primary" id="rec-save-btn" onclick="saveRecord()">儲存紀錄</button>
+    </div>
+  </div>
+
+  <!-- ADD STOCK OVERLAY -->
+  <div class="overlay" id="overlay-stock" onclick="closeIfBg(event,'overlay-stock')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="sheet-title" style="margin:0" id="stock-sheet-title">新增持股</div>
+        <button onclick="closeOverlay('overlay-stock')" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--t2)"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="form-label">資產類型</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px" id="asset-type-sel">
+        <button class="type-tab t-trf" data-atype="tw" onclick="selectAssetType(this)" style="font-size:11px;padding:8px 2px">台股</button>
+        <button class="type-tab" data-atype="us" onclick="selectAssetType(this)" style="border-color:var(--border);font-size:11px;padding:8px 2px">美股</button>
+        <button class="type-tab" data-atype="etf" onclick="selectAssetType(this)" style="border-color:var(--border);font-size:11px;padding:8px 2px">ETF</button>
+        <button class="type-tab" data-atype="fund" onclick="selectAssetType(this)" style="border-color:var(--border);font-size:11px;padding:8px 2px">基金</button>
+        <button class="type-tab" data-atype="crypto" onclick="selectAssetType(this)" style="border-color:var(--border);font-size:11px;padding:8px 2px">加密</button>
+      </div>
+      <div class="form-label">代號</div>
+      <input class="form-input" id="stock-symbol" type="text" placeholder="例：0050、NVDA、BTC" oninput="calcStock()">
+      <div class="form-label">名稱</div>
+      <input class="form-input" id="stock-name" type="text" placeholder="自動帶入或手動輸入">
+      <div class="field-row">
+        <div><div class="form-label">買進日期</div><input class="form-input" id="stock-date" type="date" value="2026-06-27"></div>
+        <div><div class="form-label">股數 / 單位</div><input class="form-input" id="stock-qty" type="number" placeholder="500" oninput="calcStock()"></div>
+      </div>
+      <div class="field-row">
+        <div><div class="form-label">成交價</div><input class="form-input" id="stock-price" type="number" placeholder="180.25" oninput="calcStock()"></div>
+        <div><div class="form-label">手續費</div><input class="form-input" id="stock-fee" type="number" placeholder="20" oninput="calcStock()"></div>
+      </div>
+      <div class="field-row">
+        <div><div class="form-label">交易稅</div><input class="form-input" id="stock-tax" type="number" placeholder="0" oninput="calcStock()"></div>
+        <div><div class="form-label">備註</div><input class="form-input" id="stock-note" type="text" placeholder="定期定額"></div>
+      </div>
+      <div class="calc-box">
+        <div><div class="calc-l">總成本</div><div class="calc-v" id="calc-total">NT$0</div></div>
+        <div><div class="calc-l">平均成本</div><div class="calc-v" id="calc-avg">0.00</div></div>
+        <div><div class="calc-l">持股市值</div><div class="calc-v" id="calc-value">NT$0</div></div>
+        <div><div class="calc-l">報酬率</div><div class="calc-v" id="calc-pnl">0.00%</div></div>
+      </div>
+      <button class="btn-primary" id="stock-save-btn" onclick="saveStock()">確認新增</button>
+      <button class="btn-secondary" onclick="closeOverlay('overlay-stock')">取消</button>
+    </div>
+  </div>
+
+  <!-- CASH / DEPOSIT OVERLAY -->
+  <div class="overlay" id="overlay-cashasset" onclick="closeIfBg(event,'overlay-cashasset')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="sheet-title" style="margin:0" id="cash-sheet-title">新增現金/存款</div>
+        <button onclick="closeOverlay('overlay-cashasset')" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--t2)"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="form-label">類型</div>
+      <select class="form-input" id="cash-kind"><option value="cash">現金</option><option value="deposit">存款</option></select>
+      <div class="form-label">名稱</div>
+      <input class="form-input" id="cash-name" type="text" placeholder="例如：零用金、活存">
+      <div class="form-label">帳戶 / 金融機構</div>
+      <input class="form-input" id="cash-bank" type="text" placeholder="例如：台灣銀行、永豐銀行">
+      <div class="form-label">金額</div>
+      <input class="form-input" id="cash-amount" type="number" placeholder="150000">
+      <div class="form-label">備註</div>
+      <input class="form-input" id="cash-note" type="text" placeholder="可選">
+      <button class="btn-primary" id="cash-save-btn" onclick="saveCashAsset()">儲存</button>
+      <button class="btn-secondary" onclick="closeOverlay('overlay-cashasset')">取消</button>
+    </div>
+  </div>
+
+
+  <!-- ===== QUICK BOOK OVERLAY ===== -->
+  <div class="overlay" id="overlay-quickbook" onclick="closeIfBg(event,'overlay-quickbook')">
+    <div class="sheet" style="max-height:80dvh">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-size:15px;font-weight:700;color:var(--t1)">⚡ 快速記帳</div>
+        <button onclick="closeOverlay('overlay-quickbook')" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--t2)"><i class="ti ti-x"></i></button>
+      </div>
+      <!-- 類型選擇 -->
+      <div class="type-tabs" id="qb-type-tabs">
+        <button class="type-tab t-exp" id="qb-exp" onclick="qbSetType('expense')">支出</button>
+        <button class="type-tab"       id="qb-inc" onclick="qbSetType('income')" style="border-color:var(--border)">收入</button>
+      </div>
+      <!-- 金額大字 -->
+      <div class="amount-big" id="qb-amount-display">NT$ 0</div>
+      <!-- 分類快選（2 行，最常用的）-->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px" id="qb-cats">
+        <div class="cat-item on" data-cat="餐飲" onclick="qbSelectCat(this)"><i class="ti ti-tools-kitchen-2"></i><span>餐飲</span></div>
+        <div class="cat-item" data-cat="交通"   onclick="qbSelectCat(this)"><i class="ti ti-bus"></i><span>交通</span></div>
+        <div class="cat-item" data-cat="購物"   onclick="qbSelectCat(this)"><i class="ti ti-shopping-bag"></i><span>購物</span></div>
+        <div class="cat-item" data-cat="娛樂"   onclick="qbSelectCat(this)"><i class="ti ti-device-gamepad"></i><span>娛樂</span></div>
+        <div class="cat-item" data-cat="住宅"   onclick="qbSelectCat(this)"><i class="ti ti-home"></i><span>住宅</span></div>
+        <div class="cat-item" data-cat="醫療"   onclick="qbSelectCat(this)"><i class="ti ti-stethoscope"></i><span>醫療</span></div>
+        <div class="cat-item" data-cat="教育"   onclick="qbSelectCat(this)"><i class="ti ti-book"></i><span>教育</span></div>
+        <div class="cat-item" data-cat="其他"   onclick="qbSelectCat(this)"><i class="ti ti-dots"></i><span>其他</span></div>
+      </div>
+      <!-- 數字鍵盤 -->
+      <div class="numpad">
+        <button class="num-btn" onclick="qbInput('7')">7</button><button class="num-btn" onclick="qbInput('8')">8</button><button class="num-btn" onclick="qbInput('9')">9</button>
+        <button class="num-btn" onclick="qbInput('4')">4</button><button class="num-btn" onclick="qbInput('5')">5</button><button class="num-btn" onclick="qbInput('6')">6</button>
+        <button class="num-btn" onclick="qbInput('1')">1</button><button class="num-btn" onclick="qbInput('2')">2</button><button class="num-btn" onclick="qbInput('3')">3</button>
+        <button class="num-btn" onclick="qbInput('.')">.</button><button class="num-btn" onclick="qbInput('0')">0</button><button class="num-btn" onclick="qbInput('del')" style="font-size:16px">⌫</button>
+      </div>
+      <button class="btn-primary" onclick="qbSave()" style="margin-top:10px">記帳 ✓</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div><!-- /shell -->
+
+  <!-- FinFlow 腳本（順序不可調換）-->
+  <script src="data/defaultData.js"></script>
+  <script src="js/01_storage.js"></script>
+  <script src="js/02_theme.js"></script>
+  <script src="js/03_state.js"></script>
+  <script src="js/04_bookkeeping.js"></script>
+  <script src="js/05_investment.js"></script>
+  <script src="js/06_charts.js"></script>
+  <script src="js/07_init.js"></script>
+</body>
+</html>

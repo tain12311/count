@@ -1,0 +1,114 @@
+/* ============================================================
+   02_layout.css  ·  版面配置 / 響應式 / 側邊欄 / TopBar
+   ============================================================
+   修改這裡可以：
+     ・改側邊欄寬度       → .sidebar { width: XXXpx }
+     ・改手機/桌機分界點  → @media(max-width: 768px)
+     ・改內容最大寬度     → .main { max-width: XXXpx }
+   ============================================================ */
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; width: 100%; font-size: 16px; overflow-x: hidden; }
+body { height: 100%; width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; background: var(--bg); color: var(--t1); transition: background .3s, color .3s; overflow-x: hidden; }
+
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── 最外層 Shell ── */
+.shell {
+  display: flex;
+  width: 100%;           /* ★ 修復：確保殼層撐滿全寬 */
+  min-height: 100dvh;   /* dvh = 動態視口高度，修正手機瀏覽器網址列問題 */
+  align-items: stretch;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── 側邊欄（桌機）── */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0 20px;
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  flex-shrink: 0;
+}
+.sidebar-logo        { display: flex; align-items: center; gap: 10px; padding: 0 20px 28px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.logo-mark           { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; box-shadow: 0 0 16px var(--brand-glow); }
+.logo-name           { font-size: 17px; font-weight: 700; color: var(--t1); letter-spacing: -.3px; }
+.logo-sub            { font-size: 10px; color: var(--brand); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.nav-item            { display: flex; align-items: center; gap: 12px; padding: 11px 20px; cursor: pointer; border: none; background: transparent; color: var(--t2); font-size: 13px; font-weight: 500; transition: all .15s; width: 100%; text-align: left; position: relative; }
+.nav-item i          { font-size: 20px; flex-shrink: 0; }
+.nav-item:hover      { color: var(--t1); background: var(--brand-subtle); }
+.nav-item.active     { color: var(--brand); background: var(--brand-subtle); }
+.nav-item.active i   { color: var(--brand); }
+.nav-item.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; border-radius: 0 2px 2px 0; background: var(--brand); box-shadow: 0 0 8px var(--brand-glow); }
+.sidebar-footer      { margin-top: auto; padding: 16px 20px 0; border-top: 1px solid var(--border); }
+.sidebar-footer .theme-label { font-size: 11px; color: var(--t3); margin-bottom: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+
+/* ── 主內容區 ── */
+.main {
+  flex: 1;
+  min-width: 0;          /* ★ 修復：防止 flex 子元素溢出 */
+  margin-left: 220px;   /* 等於側邊欄寬度 */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+.top-bar             { position: sticky; top: 0; z-index: 50; background: var(--surface); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.top-bar-title       { font-size: 18px; font-weight: 700; color: var(--t1); }
+.top-bar-right       { display: flex; align-items: center; gap: 10px; }
+.top-bar-btn         { width: 36px; height: 36px; border-radius: var(--rs); border: 1px solid var(--border); background: var(--surface2); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--t2); font-size: 18px; transition: all .15s; }
+.top-bar-btn:hover   { color: var(--brand); border-color: var(--brand); }
+.content             { flex: 1; padding: 20px 24px 40px; overflow-y: auto; }
+
+/* ── 頁面切換 ── */
+.page        { display: none; }
+.page.active { display: block; }
+
+/* ── 手機 Tab Bar（隱藏於桌機）── */
+.mobile-tab-bar { display: none; }
+
+/* ── RWD：手機 ≤ 768px ── */
+@media (max-width: 768px) {
+  .sidebar        { display: none; }
+  .main           { margin-left: 0; }             /* 手機沒有側邊欄，不留空白 */
+  .top-bar        { padding: 12px 16px; }
+  .content        { padding: 12px 0 90px; }       /* 底部留給 Tab Bar */
+  .mobile-tab-bar {
+    display: flex;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .m-tab         { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px 7px; cursor: pointer; border: none; background: transparent; color: var(--t3); font-size: 10px; font-weight: 500; transition: color .15s; }
+  .m-tab i       { font-size: 22px; }
+  .m-tab.active  { color: var(--brand); }
+  .fab           { bottom: 74px; right: 16px; }
+}
+
+/* FAB 浮動按鈕 */
+.fab {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--brand); border: none; color: #fff;
+  font-size: 26px; cursor: pointer; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px var(--brand-glow);
+  transition: transform .15s, box-shadow .15s;
+}
+.fab:hover   { transform: scale(1.08); box-shadow: 0 6px 28px var(--brand-glow); }
+.fab:active  { transform: scale(.94); }
+.fab-quickbook {
+  background: linear-gradient(135deg, var(--brand), var(--brand-light));
+}
